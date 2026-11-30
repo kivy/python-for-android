@@ -20,10 +20,8 @@ import android.os.Vibrator;
 import android.util.DisplayMetrics;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
-
-import org.kivy.android.PythonActivity;
-
 import java.util.List;
+import org.kivy.android.PythonActivity;
 
 /**
  * Methods that are expected to be called via JNI, to access the device's non-screen hardware. (For
@@ -32,8 +30,8 @@ import java.util.List;
 public class Hardware {
 
     // The context.
-    public static Context context;
-    public static View view;
+    static Context context;
+    static View view;
     public static final float defaultRv[] = {0f, 0f, 0f};
 
     private static Context getContext() {
@@ -78,8 +76,6 @@ public class Hardware {
                                 s.getPower(),
                                 s.getType()));
             }
-            // XXX MinDelay is not in the 2.2
-            // resultString.append(String.format(",MinDelay=" + s.getMinDelay()));
             return resultString.toString();
         }
         return "";
@@ -226,8 +222,8 @@ public class Hardware {
                                                     c.getApplicationContext()
                                                             .getSystemService(Context.WIFI_SERVICE);
                                     if (w != null) {
-                                        latestResult = w.getScanResults(); // Returns a <list> of
-                                        // scanResults
+                                        // Returns a <list> of scanResults
+                                        latestResult = w.getScanResults();
                                     }
                                 } catch (SecurityException e) {
                                     // Modern Android requires ACCESS_FINE_LOCATION to scan WiFi
@@ -238,20 +234,14 @@ public class Hardware {
     }
 
     public static String scanWifi() {
-
-        // Now you can call this and it should execute the broadcastReceiver's
-        // onReceive()
         if (latestResult != null) {
-
             StringBuilder latestResultString = new StringBuilder();
             for (ScanResult result : latestResult) {
                 latestResultString.append(
                         String.format("%s\t%s\t%d\n", result.SSID, result.BSSID, result.level));
             }
-
             return latestResultString.toString();
         }
-
         return "";
     }
 
@@ -261,7 +251,7 @@ public class Hardware {
     /**
      * Check network state directly
      *
-     * <p>(only one connection can be active at a given moment, detects all network type) Using
+     * <p>(only one connection can be active at a given moment, detects all network types) Using
      * NetworkCapabilities for API >= 23, falling back to activeNetworkInfo for older devices.
      */
     public static boolean checkNetwork() {
@@ -274,9 +264,7 @@ public class Hardware {
             if (network == null) return false;
             NetworkCapabilities capabilities = conMgr.getNetworkCapabilities(network);
             return capabilities != null
-                    && (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
-                            || capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
-                            || capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET));
+                    && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
         } else {
             final NetworkInfo activeNetwork = conMgr.getActiveNetworkInfo();
             return activeNetwork != null && activeNetwork.isConnected();
