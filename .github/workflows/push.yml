@@ -215,11 +215,23 @@ jobs:
           name: ubuntu-24.04-sdl2-artifacts
           path: dist/
 
+      - name: Enable KVM
+        run: |
+          id
+          ls -l /dev/kvm || true
+          # The emulator requires hardware acceleration; grant the runner access to KVM.
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm --settle
+          ls -l /dev/kvm
+          test -c /dev/kvm && test -r /dev/kvm && test -w /dev/kvm
+
       - name: Setup and start Android Emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
           arch: x86_64
+          disable-linux-hw-accel: false
           script: ci/run_emulator_tests.sh
 
   ubuntu_rebuild_updated_recipes:
