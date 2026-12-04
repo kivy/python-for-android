@@ -1,4 +1,5 @@
 import os
+import sh
 import shutil
 import subprocess
 import hashlib
@@ -11,7 +12,7 @@ from pythonforandroid.recipe import Recipe
 from pythonforandroid.logger import info
 
 
-class LibCloudflaredRecipe(Recipe):
+class GoCompiledComponentsRecipe(Recipe):
 
     version = "1.4.0"
     url = None
@@ -229,14 +230,6 @@ class LibCloudflaredRecipe(Recipe):
                 check=True
             )
 
-        recipe_dir = self.get_recipe_dir()
-        build_script = os.path.join(recipe_dir, "build.sh")
-
-        if not os.path.isfile(build_script):
-            raise RuntimeError(
-                f"Missing build script: {build_script}"
-            )
-
         env = os.environ.copy()
 
         env.update({
@@ -256,18 +249,28 @@ class LibCloudflaredRecipe(Recipe):
         })
 
         info("Building cloudflared for Android arm64-v8a")
-
-        subprocess.run(
-            ["sh", build_script],
-            cwd=source_dir,
-            env=env,
-            check=True
+        cmd = sh.Command(go)
+        cmd(
+            'build',
+            '-ldflags=-linkmode=external -extldflags=-Wl,-z,max-page-size=16384',
+            '-o',
+            'libs/aarch64/cloudflared-arm64',
+            './cmd/cloudflared/',
+            _env=env,
+            _cwd=source_dir
         )
 
         output = os.path.join(
             source_dir, "libs", "aarch64",
             "cloudflared-arm64"
         )
+        
+        os.chmod(
+            output,
+            0o755,
+        )
+
+        print("Cloudflared Android ARM64 build completed")
 
         if not os.path.isfile(output):
             raise RuntimeError(
@@ -288,4 +291,4 @@ class LibCloudflaredRecipe(Recipe):
         info(f"Installed cloudflared: {destination}")
 
 
-recipe = LibCloudflaredRecipe()
+recipe = GoCompiledComponentsRecipe()

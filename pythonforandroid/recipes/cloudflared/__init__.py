@@ -1,12 +1,12 @@
-from pythonforandroid.recipe import PythonRecipe
+from pythonforandroid.recipe import Recipe
 from pythonforandroid.logger import info
 
 
-class CloudflaredRecipe(PythonRecipe):
+class CloudflaredRecipe(Recipe):
 
     version = "1.4.0"
-    url = "https://github.com/SNEHASISHROY-125/cloudflared4kivy/releases/download/latest/cloudflared-{version}.tar.gz"
-    depends = ["pyjnius", "libcloudflared"]
+    url = None
+    depends = ["pyjnius", "cloudflared-kivy", "libcloudflared"]
     site_packages_name = "cloudflared"
 
     def build_arch(self, arch):
