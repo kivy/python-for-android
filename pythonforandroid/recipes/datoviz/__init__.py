@@ -1,7 +1,7 @@
 import glob
 import os
 import shutil
-from os.path import join
+from os.path import exists, join
 
 import sh
 from pythonforandroid.logger import info, shprint
@@ -9,10 +9,12 @@ from pythonforandroid.recipe import PyProjectRecipe, Recipe
 
 
 class DatovizRecipe(PyProjectRecipe):
-    version = "7e1ba52513ea07f2c3a8c13b0979f1ccdb04bb11"
+    version = "v0.4.0rc3"
     url = "git+https://github.com/datoviz/datoviz.git"
-    depends = ["python3", "numpy", "libcglm"]
+    depends = ["python3", "numpy", "libcglm", "freetype", "libshaderc"]
     hostpython_prerequisites = ["pyyaml"]
+    git_lfs_skip_smudge = True
+    need_stl_shared = True
 
     def _find_glslc(self):
         candidates = glob.glob(join(self.ctx.ndk_dir, "shader-tools", "*", "glslc*"))
@@ -30,6 +32,26 @@ class DatovizRecipe(PyProjectRecipe):
             Recipe.get_recipe("libcglm", self.ctx).get_build_dir(arch.arch),
             "installation",
         )
+        freetype_dir = Recipe.get_recipe("freetype", self.ctx).get_build_dir(arch.arch)
+        freetype_include = join(freetype_dir, "include")
+        freetype_lib = join(self.ctx.get_libs_dir(arch.arch), "libfreetype.so")
+        if not exists(freetype_lib):
+            freetype_lib = join(freetype_dir, "objs", ".libs", "libfreetype.so")
+
+        shaderc_include = join(
+            self.ctx.ndk_dir,
+            "sources",
+            "third_party",
+            "shaderc",
+            "libshaderc",
+            "include",
+        )
+        shaderc_lib = join(self.ctx.get_libs_dir(arch.arch), "libshaderc_shared.so")
+        if not exists(shaderc_lib):
+            shaderc_lib = join(
+                Recipe.get_recipe("libshaderc", self.ctx).get_build_dir(arch.arch),
+                "libshaderc_shared.so",
+            )
 
         cmake_args = [
             "-S",
@@ -41,6 +63,7 @@ class DatovizRecipe(PyProjectRecipe):
             f"-DCMAKE_TOOLCHAIN_FILE={toolchain}",
             f"-DANDROID_ABI={arch.arch}",
             f"-DANDROID_PLATFORM=android-{self.ctx.ndk_api}",
+            "-DANDROID_STL=c++_shared",
             f"-DCMAKE_PREFIX_PATH={cglm_install_dir}",
             f"-DCMAKE_SHARED_LINKER_FLAGS=-L{join(cglm_install_dir, 'lib')}",
             "-DCMAKE_BUILD_TYPE=Release",
@@ -52,9 +75,14 @@ class DatovizRecipe(PyProjectRecipe):
             "-DDVZ_BUILD_GUI=OFF",
             "-DDVZ_ENABLE_CUDA=OFF",
             "-DDVZ_ENABLE_QT_BRIDGE=OFF",
-            "-DDVZ_ENABLE_SHADERC=OFF",
-            "-DDVZ_WITH_FREETYPE=OFF",
-            "-DDVZ_WITH_MSDF_ATLAS=OFF",
+            "-DDVZ_ENABLE_SHADERC=ON",
+            f"-DDVZ_SHADERC_INCLUDE_DIR={shaderc_include}",
+            f"-DDVZ_SHADERC_LIBRARY={shaderc_lib}",
+            "-DDVZ_SHADERC_RUNTIME_LIBRARY=libshaderc_shared.so",
+            "-DDVZ_WITH_FREETYPE=ON",
+            "-DDVZ_WITH_MSDF_ATLAS=ON",
+            f"-DFREETYPE_INCLUDE_DIRS={freetype_include}",
+            f"-DFREETYPE_LIBRARY={freetype_lib}",
             "-DDVZ_KVAZAAR_SOURCE=OFF",
             f"-DPython3_EXECUTABLE={self.real_hostpython_location}",
         ]
