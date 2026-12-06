@@ -315,20 +315,21 @@ class TestPrerequisiteBaseClass:
         mock_checker.return_value = True
         prerequisite = Prerequisite()
         result = prerequisite.is_valid()
-        assert result == (True, "")
+        assert result is True
         mock_info.assert_called()
         assert "is met" in mock_info.call_args[0][0]
 
     @mock.patch('pythonforandroid.prerequisites.warning')
     @mock.patch.object(Prerequisite, 'checker')
+    @mock.patch('sys.platform', 'linux')
     def test_is_valid_when_not_met_non_mandatory(self, mock_checker, mock_warning):
-        """Test is_valid warns when non-mandatory prerequisite not met."""
+        """Test is_valid warns and returns True when non-mandatory prerequisite not met."""
         mock_checker.return_value = False
         prerequisite = Prerequisite()
         prerequisite.mandatory = dict(linux=False, darwin=False)
 
         result = prerequisite.is_valid()
-        assert result is None
+        assert result is True
         mock_warning.assert_called()
         assert "not met" in mock_warning.call_args[0][0]
 
@@ -336,13 +337,13 @@ class TestPrerequisiteBaseClass:
     @mock.patch.object(Prerequisite, 'checker')
     @mock.patch('sys.platform', 'linux')
     def test_is_valid_when_not_met_mandatory(self, mock_checker, mock_error):
-        """Test is_valid errors when mandatory prerequisite not met."""
+        """Test is_valid errors and returns False when mandatory prerequisite not met."""
         mock_checker.return_value = False
         prerequisite = Prerequisite()
         prerequisite.mandatory = dict(linux=True, darwin=False)
 
         result = prerequisite.is_valid()
-        assert result is None
+        assert result is False
         mock_error.assert_called()
         assert "not met" in mock_error.call_args[0][0]
 
