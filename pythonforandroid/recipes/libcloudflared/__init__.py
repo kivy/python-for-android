@@ -264,7 +264,7 @@ class GoCompiledComponentsRecipe(Recipe):
             source_dir, "libs", "aarch64",
             "cloudflared-arm64"
         )
-        
+
         os.chmod(
             output,
             0o755,
