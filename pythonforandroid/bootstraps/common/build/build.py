@@ -46,13 +46,6 @@ def get_bootstrap_name():
     return get_dist_info_for('bootstrap')
 
 
-if os.name == 'nt':
-    ANDROID = 'android.bat'
-    ANT = 'ant.bat'
-else:
-    ANDROID = 'android'
-    ANT = 'ant'
-
 curdir = dirname(__file__)
 
 BLACKLIST_PATTERNS = [
@@ -484,9 +477,6 @@ main.py that loads it.''')
             shutil.copy(aarname, 'libs')
             aars.append(basename(aarname).rsplit('.', 1)[0])
 
-    versioned_name = (args.name.replace(' ', '').replace('\'', '') +
-                      '-' + args.version)
-
     generated_from_version = None
     if args.numeric_version is None:
         generated_from_version = args.version
@@ -629,12 +619,6 @@ main.py that loads it.''')
         manifest_path,
         **render_args)
 
-    # Copy the AndroidManifest.xml to the dist root dir so that ant
-    # can also use it
-    if exists('AndroidManifest.xml'):
-        remove('AndroidManifest.xml')
-    shutil.copy(manifest_path, 'AndroidManifest.xml')
-
     # gradle build templates
     render(
         'build.tmpl.gradle',
@@ -654,13 +638,6 @@ main.py that loads it.''')
         'gradle.properties',
         args=args,
         bootstrap_name=get_bootstrap_name())
-
-    # ant build templates
-    render(
-        'build.tmpl.xml',
-        'build.xml',
-        args=args,
-        versioned_name=versioned_name)
 
     # String resources:
     timestamp = time.time()
@@ -703,22 +680,10 @@ main.py that loads it.''')
             arch=arch
         )
 
-    if exists(join("templates", "custom_rules.tmpl.xml")):
-        render(
-            'custom_rules.tmpl.xml',
-            'custom_rules.xml',
-            args=args)
-
     if get_bootstrap_name() == "webview":
         render('WebViewLoader.tmpl.java',
                'src/main/java/org/kivy/android/WebViewLoader.java',
                args=args)
-
-    if args.sign:
-        render('build.properties', 'build.properties')
-    else:
-        if exists('build.properties'):
-            os.remove('build.properties')
 
     # Apply java source patches if any are present:
     if exists(join('src', 'patches')):
@@ -840,9 +805,6 @@ def create_argument_parser():
     ap = argparse.ArgumentParser(description='''\
 Package a Python application for Android (using
 bootstrap ''' + get_bootstrap_name() + ''').
-
-For this to work, Java and Ant need to be in your path, as does the
-tools directory of the Android SDK.
 ''')
 
     # --private is required unless for sdl2, where there's also --launcher
