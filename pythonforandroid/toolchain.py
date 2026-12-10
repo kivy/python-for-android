@@ -390,11 +390,8 @@ class ToolchainCL:
             help='Full java package name of the PythonService class')
 
         generic_parser.add_argument(
-            '--java-build-tool',
-            dest='java_build_tool', default='auto',
-            choices=['auto', 'ant', 'gradle'],
-            help=('The java build tool to use when packaging the APK, defaults '
-                  'to automatically selecting an appropriate tool.'))
+            '--java-build-tool', dest='java_build_tool', default=None,
+            help='DEPRECATED: packages are always built with gradle.')
 
         # Also an argument of the bootstrap build.py
         generic_parser.add_argument(
@@ -697,7 +694,6 @@ class ToolchainCL:
         self.android_api = args.android_api
         self.ndk_api = args.ndk_api
         self.ctx.symlink_bootstrap_files = args.symlink_bootstrap_files
-        self.ctx.java_build_tool = args.java_build_tool
 
         self._archs = args.arch
 
@@ -751,6 +747,11 @@ class ToolchainCL:
         if 'ANDROIDNDKVER' in environ:
             warning('$ANDROIDNDKVER is deprecated and no longer necessary, '
                     'the value you set is ignored')
+
+        # Packages are always built with gradle
+        if args.java_build_tool is not None:
+            warning('--java-build-tool is deprecated and no longer necessary, '
+                    'the value you passed is ignored')
 
     def hook(self, name):
         if not self.args.hook:
