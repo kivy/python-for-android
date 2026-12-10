@@ -101,8 +101,6 @@ class Context:
 
     symlink_bootstrap_files = False  # If True, will symlink instead of copying during build
 
-    java_build_tool = 'auto'
-
     skip_prebuilt = False
 
     extra_index_urls = []

@@ -69,7 +69,6 @@ the following command (re-adapted from the `Dockerfile` we use to perform CI bui
 
     sudo apt-get update
     sudo apt-get install -y \
-        ant \
         autoconf \
         automake \
         autopoint \

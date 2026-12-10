@@ -54,7 +54,6 @@ ENV WORK_DIR="${HOME_DIR}/app" \
 # install system dependencies
 RUN ${RETRY} apt -y update -qq > /dev/null \
     && ${RETRY} DEBIAN_FRONTEND=noninteractive apt install -qq --yes --no-install-recommends \
-        ant \
         autoconf \
         automake \
         autopoint \
