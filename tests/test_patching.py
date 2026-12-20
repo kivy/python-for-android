@@ -86,6 +86,28 @@ class TestArchChecks:
         check_fn = is_arch('arm64-v8a')
         assert not check_fn(mock_arch)
 
+    def test_is_arch_with_recipe_kwarg(self):
+        """Test is_arch works when called as Recipe.apply_patches does."""
+        mock_arch = mock.Mock(arch='arm64-v8a')
+        mock_recipe = mock.Mock()
+        assert is_arch('arm64-v8a')(arch=mock_arch, recipe=mock_recipe)
+        assert not is_arch('armeabi-v7a')(arch=mock_arch, recipe=mock_recipe)
+
+    def test_is_arch_with_check_all_and_check_any(self):
+        """Test is_arch composes with check_all and check_any."""
+        mock_arch = mock.Mock(arch='arm64-v8a')
+        mock_recipe = mock.Mock()
+        mock_recipe.ctx.android_api = 28
+        assert check_all(is_arch('arm64-v8a'), is_api_gte(27))(
+            mock_arch, mock_recipe
+        )
+        assert not check_all(is_arch('armeabi-v7a'), is_api_gte(27))(
+            mock_arch, mock_recipe
+        )
+        assert check_any(is_arch('armeabi-v7a'), is_arch('arm64-v8a'))(
+            mock_arch, mock_recipe
+        )
+
 
 class TestAndroidAPIChecks:
     """Test Android API level comparison functions."""
