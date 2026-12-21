@@ -28,8 +28,13 @@ def is_kivy_less_than_3(recipe=None, arch=None):
     ) < packaging.version.Version("3.0.0.dev0")
 
 
+def needs_no_ast_str_patch(recipe=None, arch=None):
+    version = packaging.version.parse(str(get_kivy_version(recipe, arch)))
+    return version < packaging.version.Version("2.3.2")
+
+
 class KivyRecipe(PyProjectRecipe):
-    version = '2.3.1'
+    version = '2.3.2'
     url = 'https://github.com/kivy/kivy/archive/{version}.zip'
     name = 'kivy'
 
@@ -43,7 +48,7 @@ class KivyRecipe(PyProjectRecipe):
     patches = [
         ("sdl-gl-swapwindow-nogil.patch", is_kivy_affected_by_deadlock_issue),
         ("use_cython.patch", is_kivy_less_than_3),
-        ("no-ast-str.patch", is_kivy_less_than_3),
+        ("no-ast-str.patch", needs_no_ast_str_patch),
     ]
 
     @property
