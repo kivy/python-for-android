@@ -19,13 +19,15 @@ class Prerequisite(object):
     def is_valid(self):
         if self.checker():
             info(f"Prerequisite {self.name} is met")
-            return (True, "")
+            return True
         elif not self.mandatory[sys.platform]:
             warning(
                 f"Prerequisite {self.name} is not met, but is marked as non-mandatory"
             )
+            return True
         else:
             error(f"Prerequisite {self.name} is not met")
+            return False
 
     def checker(self):
         if sys.platform == "darwin":
