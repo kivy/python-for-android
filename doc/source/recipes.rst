@@ -88,7 +88,7 @@ The actual build process takes place via three core methods::
           # Do the main recipe build
          
       def postbuild_arch(self, arch):
-          super().build_arch(arch)
+          super().postbuild_arch(arch)
           # Do any clearing up
 
 These methods are always run in the listed order; prebuild, then
