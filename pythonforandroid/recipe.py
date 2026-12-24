@@ -276,14 +276,21 @@ class Recipe(metaclass=RecipeMeta):
                 else:
                     shprint(sh.git, 'clone', '--recursive', url, target)
             with current_directory(target):
+                env = environ.copy()
+                if getattr(self, 'git_lfs_skip_smudge', False):
+                    env['GIT_LFS_SKIP_SMUDGE'] = '1'
                 if self.version:
-                    shprint(sh.git, 'fetch', '--tags', '--depth', '1')
-                    shprint(sh.git, 'checkout', self.version)
+                    try:
+                        shprint(sh.git, 'fetch', '--depth', '1', 'origin', self.version, _env=env)
+                        shprint(sh.git, 'checkout', '--detach', 'FETCH_HEAD', _env=env)
+                    except sh.ErrorReturnCode:
+                        shprint(sh.git, 'fetch', '--tags', '--depth', '1', _env=env)
+                        shprint(sh.git, 'checkout', self.version, _env=env)
                 branch = sh.git('branch', '--show-current')
                 if branch:
-                    shprint(sh.git, 'pull')
-                    shprint(sh.git, 'pull', '--recurse-submodules')
-                shprint(sh.git, 'submodule', 'update', '--recursive', '--init', '--depth', '1')
+                    shprint(sh.git, 'pull', _env=env)
+                    shprint(sh.git, 'pull', '--recurse-submodules', _env=env)
+                shprint(sh.git, 'submodule', 'update', '--recursive', '--init', '--depth', '1', _env=env)
             return target
 
     def apply_patch(self, filename, arch, build_dir=None):
