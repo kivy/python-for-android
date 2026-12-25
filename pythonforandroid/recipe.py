@@ -1449,6 +1449,11 @@ class MesonRecipe(PyProjectRecipe):
     '''If true, skips all Python build and installation steps.
     Useful for Meson projects written purely in C/C++ without Python bindings.'''
 
+    def should_build(self, arch):
+        if self.skip_python:
+            return Recipe.should_build(self, arch)
+        return super().should_build(arch)
+
     def sanitize_flags(self, *flag_strings):
         return " ".join(flag_strings).strip().split(" ")
 

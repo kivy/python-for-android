@@ -309,6 +309,40 @@ class TestMesonRecipe(unittest.TestCase):
 
             assert meson("--version").strip() == "fake meson"
 
+    def test_should_build_skip_python_checks_libraries(self):
+        class NativeMesonRecipe(MesonRecipe):
+            skip_python = True
+            built_libraries = {"libdemo.so": "install/lib"}
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            recipe = NativeMesonRecipe()
+            recipe.ctx = mock.MagicMock()
+            arch = mock.MagicMock(arch="arm64-v8a")
+
+            with mock.patch.object(recipe, "get_build_dir", return_value=temp_dir):
+                assert recipe.should_build(arch) is True
+
+                lib_dir = os.path.join(temp_dir, "install", "lib")
+                os.makedirs(lib_dir)
+                with open(os.path.join(lib_dir, "libdemo.so"), "wb") as f:
+                    f.write(b"")
+
+                assert recipe.should_build(arch) is False
+
+            recipe.ctx.has_package.assert_not_called()
+
+    def test_should_build_with_python_checks_package(self):
+        class PyMesonRecipe(MesonRecipe):
+            skip_python = False
+
+        recipe = PyMesonRecipe()
+        recipe.ctx = mock.MagicMock()
+        recipe.ctx.has_package.return_value = True
+        arch = mock.MagicMock(arch="arm64-v8a")
+
+        assert recipe.should_build(arch) is False
+        recipe.ctx.has_package.assert_called_once_with(recipe.folder_name, arch)
+
 
 @pytest.fixture
 def make_wheel(tmp_path):
