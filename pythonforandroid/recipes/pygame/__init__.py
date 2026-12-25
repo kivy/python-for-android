@@ -1,4 +1,4 @@
-from os.path import join
+from os.path import exists, join
 
 from pythonforandroid.recipe import CompiledComponentsPythonRecipe
 from pythonforandroid.toolchain import current_directory
@@ -27,6 +27,13 @@ class Pygame2Recipe(CompiledComponentsPythonRecipe):
         super().prebuild_arch(arch)
         with current_directory(self.get_build_dir(arch.arch)):
             setup_template = open(join("buildconfig", "Setup.Android.SDL2.in")).read()
+            # pygame >= 2.1.3 needs these files, but its Android template omits them
+            if exists(join("src_c", "simd_blitters_sse2.c")):
+                setup_template = setup_template.replace(
+                    "surface src_c/surface.c",
+                    "surface src_c/simd_blitters_sse2.c "
+                    "src_c/simd_blitters_avx2.c src_c/surface.c"
+                )
             env = self.get_recipe_env(arch)
             env['ANDROID_ROOT'] = join(self.ctx.ndk.sysroot, 'usr')
 
