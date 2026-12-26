@@ -590,7 +590,7 @@ def process_python_modules(ctx, modules, arch):
         try:
             # we need to normalize names
             # eg Requests>=2.0 becomes requests
-            _requirement_names.append(Requirement(module).name)
+            _requirement_names.append(Requirement(module).name.lower())
         except Exception:
             # name parsing failed; skip processing this module via pip
             processed_modules.append(module)

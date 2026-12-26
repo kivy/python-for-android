@@ -7,14 +7,21 @@ from pythonforandroid.bootstrap import Bootstrap
 from pythonforandroid.util import BuildInterruptingException
 
 
+def lower_name(name):
+    """ Turn the name of a dependency into lowercase. Links and paths are
+        kept as they are, because they can be case sensitive.
+    """
+    return name if '/' in name else name.lower()
+
+
 def fix_deplist(deps):
     """ Turn a dependency list into lowercase, and make sure all entries
         that are just a string become a tuple of strings
     """
     deps = [
-        ((dep.lower(),)
+        ((lower_name(dep),)
          if not isinstance(dep, (list, tuple))
-         else tuple([dep_entry.lower()
+         else tuple([lower_name(dep_entry)
                      for dep_entry in dep
                     ]))
         for dep in deps
@@ -69,7 +76,7 @@ def recursively_collect_orders(
     dependencies of each recipe.
 
     '''
-    name = name.lower()
+    name = lower_name(name)
     if orders is None:
         orders = []
     if blacklist is None:
@@ -251,7 +258,7 @@ def get_recipe_order_and_bootstrap(ctx, names, bs=None, blacklist=None):
     ])
     if blacklist is None:
         blacklist = set()
-    blacklist = {bitem.lower() for bitem in blacklist}
+    blacklist = {lower_name(bitem) for bitem in blacklist}
 
     # Remove all values that are in the blacklist:
     names_before_blacklist = list(names)

@@ -1,3 +1,4 @@
+import json
 import os
 import unittest
 from unittest import mock
@@ -77,6 +78,27 @@ class TestBuildBasic(unittest.TestCase):
         modules = ["https://example.com/some.zip", "git+https://github.com/kivy/python-for-android@develop"]
         result = process_python_modules(ctx, modules, arch)[0]
         assert modules == result
+
+    @mock.patch('pythonforandroid.build.shprint')
+    def test_python_module_with_link_is_listed_once(self, mock_shprint):
+        link = "https://example.com/Lib-1.0-py3-none-any.whl"
+        report = {"install": [{
+            "metadata": {"name": "Lib", "version": "1.0"},
+            "download_info": {"url": link},
+        }]}
+
+        def write_report(*args, **kwargs):
+            with open(args[args.index('--report') + 1], 'w') as f:
+                json.dump(report, f)
+
+        mock_shprint.side_effect = write_report
+        ctx = mock.Mock(recipe_build_order=[])
+        ctx.archs = [ArchAarch_64(ctx)]
+        ctx.extra_index_urls = []
+        ctx.ndk_api = 24
+
+        modules = [f"Lib@{link}"]
+        assert process_python_modules(ctx, modules, ctx.archs[0])[0] == modules
 
     def test_is_wheel_compatible(self):
         ctx = mock.Mock(recipe_build_order=[])
