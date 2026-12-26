@@ -3,7 +3,7 @@ import os
 import pytest
 from unittest import mock
 from pythonforandroid.recipe import Recipe
-from pythonforandroid.toolchain import ToolchainCL
+from pythonforandroid.toolchain import ToolchainCL, split_argument_list
 from pythonforandroid.util import BuildInterruptingException
 
 
@@ -165,3 +165,10 @@ class TestToolchainCL:
         with patch_sys_argv(argv):
             toolchain = ToolchainCL()
         assert toolchain.ctx.local_recipes == local_recipes
+
+    def test_split_argument_list_ignores_empty_entries(self):
+        assert split_argument_list("") == []
+        assert split_argument_list("python3,kivy,") == ["python3", "kivy"]
+        assert split_argument_list(" python3, kivy") == ["python3", "kivy"]
+        assert split_argument_list("python3 , kivy==2.3.0") == [
+            "python3", "kivy==2.3.0"]
