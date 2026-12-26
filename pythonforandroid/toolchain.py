@@ -989,7 +989,7 @@ class ToolchainCL:
             # take abspath now, because build.py will be run in bootstrap dir
             unknown_args += ["--resource", os.path.abspath(resource_src)+":"+resource_dest]
         for i, arg in enumerate(unknown_args):
-            argx = arg.split('=')
+            argx = arg.split('=', 1)
             if argx[0] in fix_args:
                 if len(argx) > 1:
                     unknown_args[i] = '='.join(

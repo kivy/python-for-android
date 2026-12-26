@@ -165,3 +165,16 @@ class TestToolchainCL:
         with patch_sys_argv(argv):
             toolchain = ToolchainCL()
         assert toolchain.ctx.local_recipes == local_recipes
+
+    def test_fix_args_keeps_equals_in_path(self):
+        args = mock.Mock(
+            assets=[],
+            resources=[],
+            unknown_args=["--dir=/tmp/app=v1", "--private", "/tmp/src=v2"],
+        )
+        ToolchainCL._fix_args(args)
+        assert args.unknown_args == [
+            "--dir=" + os.path.realpath("/tmp/app=v1"),
+            "--private",
+            os.path.realpath("/tmp/src=v2"),
+        ]
