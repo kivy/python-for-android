@@ -29,10 +29,12 @@ def current_directory(new_dir):
     logger.info(''.join((Err_Fore.CYAN, '-> directory context ', new_dir,
                          Err_Fore.RESET)))
     chdir(new_dir)
-    yield
-    logger.info(''.join((Err_Fore.CYAN, '<- directory context ', cur_dir,
-                         Err_Fore.RESET)))
-    chdir(cur_dir)
+    try:
+        yield
+    finally:
+        logger.info(''.join((Err_Fore.CYAN, '<- directory context ', cur_dir,
+                             Err_Fore.RESET)))
+        chdir(cur_dir)
 
 
 @contextlib.contextmanager
