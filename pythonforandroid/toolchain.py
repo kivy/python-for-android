@@ -175,9 +175,7 @@ def build_dist_from_args(ctx, dist, args):
 
 
 def split_argument_list(arg_list):
-    if not len(arg_list):
-        return []
-    return re.split(r'[ ,]+', arg_list)
+    return [arg for arg in re.split(r'[ ,]+', arg_list) if arg]
 
 
 class NoAbbrevParser(argparse.ArgumentParser):
