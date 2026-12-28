@@ -10,7 +10,7 @@ Handling system bars and Edge-to-Edge enforcement
 
 **Edge-to-edge is enforced by default on Android API level 35 (Android 15) and above.**
 
-You can control the overall layout and system bars appearance in following ways::
+You can control the overall layout and system bars appearance in the following ways::
 
       from android.display_cutout import update_system_ui
       
@@ -240,7 +240,7 @@ Observing Activity result
 
 .. module:: android.activity
 
-The default PythonActivity has a observer pattern for `onActivityResult <https://developer.android.com/reference/android/app/Activity#onActivityResult(int, int, android.content.Intent)>`_ and `onNewIntent <https://developer.android.com/reference/android/app/Activity.html#onNewIntent(android.content.Intent)>`_.
+The default PythonActivity has an observer pattern for `onActivityResult <https://developer.android.com/reference/android/app/Activity#onActivityResult(int, int, android.content.Intent)>`_ and `onNewIntent <https://developer.android.com/reference/android/app/Activity.html#onNewIntent(android.content.Intent)>`_.
 
 .. function:: bind(eventname=callback, ...)
 
@@ -294,7 +294,7 @@ changes. These callbacks can be used to implement logic in the Python app when
 the activity changes lifecycle states.
 
 Note that some of the callbacks are not useful in the Python app. For example,
-an `onActivityCreated` callback will never be run since the the activity's
+an `onActivityCreated` callback will never be run since the activity's
 `onCreate` callback will complete before the Python app is running. Similarly,
 saving instance state in an `onActivitySaveInstanceState` callback will not be
 helpful since the Python app doesn't have access to the restored instance
