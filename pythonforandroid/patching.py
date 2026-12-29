@@ -47,7 +47,7 @@ def is_arch(xarch):
     given.
     """
 
-    def check(arch):
+    def check(arch, recipe=None):
         return arch.arch == xarch
 
     return check
