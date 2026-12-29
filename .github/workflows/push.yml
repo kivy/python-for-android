@@ -23,6 +23,8 @@ jobs:
     steps:
     - name: Checkout python-for-android
       uses: actions/checkout@v7
+      with:
+        persist-credentials: false
     - name: Set up Python 3.x
       uses: actions/setup-python@v7
       with:
@@ -39,6 +41,8 @@ jobs:
     steps:
     - name: Checkout python-for-android
       uses: actions/checkout@v7
+      with:
+        persist-credentials: false
     - name: Set up Java 17
       uses: actions/setup-java@v6
       with:
@@ -62,6 +66,8 @@ jobs:
     steps:
     - name: Checkout python-for-android
       uses: actions/checkout@v7
+      with:
+        persist-credentials: false
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v7
       with:
@@ -110,6 +116,8 @@ jobs:
         remove-docker-images: 'true'
     - name: Checkout python-for-android
       uses: actions/checkout@v7
+      with:
+        persist-credentials: false
     - name: Configure classic Docker storage on build volume
       run: |
         sudo systemctl stop docker
@@ -173,6 +181,8 @@ jobs:
     steps:
       - name: Checkout python-for-android
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Set up Python 3.x
         uses: actions/setup-python@v7
         with:
@@ -212,6 +222,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Download Artifacts
         uses: actions/download-artifact@v8
         with:
@@ -262,6 +274,7 @@ jobs:
     - name: Checkout python-for-android (all-history)
       uses: actions/checkout@v7
       with:
+        persist-credentials: false
         fetch-depth: 0
     - name: Configure classic Docker storage on build volume
       run: |
@@ -305,6 +318,7 @@ jobs:
       - name: Checkout python-for-android (all-history)
         uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Set up Python 3.x
         uses: actions/setup-python@v7
@@ -336,6 +350,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
     - name: Requirements
       run: |
         python -m pip install --upgrade pip

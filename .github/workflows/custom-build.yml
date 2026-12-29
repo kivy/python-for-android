@@ -64,6 +64,8 @@ jobs:
     steps:
       - name: Checkout python-for-android
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Pull the python-for-android docker image
         run: make docker/pull
       - name: Build python-for-android docker image

@@ -17,6 +17,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Use classic Docker storage
         run: |
           echo '{"features":{"containerd-snapshotter":false}}' | sudo tee /etc/docker/daemon.json
