@@ -73,6 +73,19 @@ class TestUtil(unittest.TestCase):
         ):
             pass
 
+    def test_current_directory_restores_cwd_on_error(self):
+        """
+        Test that :meth:`~pythonforandroid.util.current_directory` restores
+        the original working directory when the body raises.
+        """
+        cwd = os.getcwd()
+        with TemporaryDirectory() as temp_dir:
+            with self.assertRaises(RuntimeError), util.current_directory(
+                temp_dir
+            ):
+                raise RuntimeError("build failed")
+            self.assertEqual(os.getcwd(), cwd)
+
     @mock.patch("pythonforandroid.util.walk")
     def test_walk_valid_filens(self, mock_walk):
         """
