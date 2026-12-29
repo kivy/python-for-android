@@ -48,6 +48,9 @@ on:
         required: true
         default: "python3,kivy"
 
+permissions:
+  contents: read
+
 env:
   APK_ARTIFACT_FILENAME: bdist_unit_tests_app-debug-1.1.apk
   AAB_ARTIFACT_FILENAME: bdist_unit_tests_app-release-1.1.aab

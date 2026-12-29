@@ -1,6 +1,9 @@
 name: PyPI release
 on: [push]
 
+permissions:
+  contents: read
+
 jobs:
   pypi_release:
     runs-on: ubuntu-latest

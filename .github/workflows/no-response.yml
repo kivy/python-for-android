@@ -9,6 +9,12 @@ on:
     # Schedule for an arbitrary time (5am) once every day
     - cron: '* 5 * * *'
 
+# Comments on pull requests trigger this workflow too, and the action takes
+# the label off both.
+permissions:
+  issues: write
+  pull-requests: write
+
 jobs:
   noResponse:
     # Don't run if in a fork
