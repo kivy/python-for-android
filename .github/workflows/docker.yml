@@ -16,7 +16,7 @@ jobs:
   docker:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Use classic Docker storage
@@ -25,7 +25,7 @@ jobs:
           sudo systemctl restart docker
           docker info --format 'Storage driver: {{ .Driver }}; Docker root: {{ .DockerRootDir }}'
           test "$(docker info --format '{{ .Driver }}')" = overlay2
-      - uses: docker/setup-buildx-action@v4
+      - uses: docker/setup-buildx-action@v4.4.1
       - run: make docker/build
       - name: docker login
         if: github.ref == 'refs/heads/develop' || startsWith(github.ref, 'refs/tags/')
