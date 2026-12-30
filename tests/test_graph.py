@@ -225,9 +225,31 @@ def test_graph_deplist_transformation():
          [('pillow',), ('python2', 'python3')]),
         (["Pillow", ('python2',)],
          [('pillow',), ('python2',)]),
+        (["https://example.com/Lib.zip", ('Lib@https://example.com/Lib.zip',)],
+         [('https://example.com/Lib.zip',),
+          ('Lib@https://example.com/Lib.zip',)]),
     ]
     for (before_list, after_list) in test_pairs:
         assert fix_deplist(before_list) == after_list
+
+
+def test_links_and_paths_keep_their_case():
+    links = [
+        'git+https://user:ToKen@example.com/Group/Lib.git@Branch',
+        '/home/User/Lib',
+    ]
+    recipes, python_modules, bs = get_recipe_order_and_bootstrap(
+        ctx, ['Python3', 'SomeLib'] + links,
+        Bootstrap.get_bootstrap('sdl2', ctx))
+    assert 'python3' in recipes
+    assert 'somelib' in python_modules
+    assert set(links) <= set(python_modules)
+
+    python_modules = get_recipe_order_and_bootstrap(
+        ctx, ['python3'] + links, Bootstrap.get_bootstrap('sdl2', ctx),
+        blacklist=links[:1])[1]
+    assert links[0] not in python_modules
+    assert links[1] in python_modules
 
 
 def test_bootstrap_dependency_addition2():
