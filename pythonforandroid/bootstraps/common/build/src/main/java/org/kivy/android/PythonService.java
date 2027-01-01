@@ -36,9 +36,14 @@ public class PythonService extends Service implements Runnable {
     private Intent startIntent = null;
 
     private boolean autoRestartService = false;
+    private static volatile TaskRemovedCallback taskRemovedCallback = null;
 
     public void setAutoRestartService(boolean restart) {
         autoRestartService = restart;
+    }
+
+    public static void setTaskRemovedCallback(TaskRemovedCallback callback) {
+        taskRemovedCallback = callback;
     }
 
     public int startType() {
@@ -192,6 +197,16 @@ public class PythonService extends Service implements Runnable {
      */
     @Override
     public void onTaskRemoved(Intent rootIntent) {
+        // Run the Python callback before super.onTaskRemoved(), which can call
+        // stopSelf() -> onDestroy() -> Process.killProcess() for non-sticky services.
+        TaskRemovedCallback callback = taskRemovedCallback;
+        if (callback != null) {
+            try {
+                callback.onTaskRemoved(rootIntent);
+            } catch (Throwable e) {
+                Log.e("python service", "onTaskRemoved callback failed", e);
+            }
+        }
         super.onTaskRemoved(rootIntent);
         // sticky service runtime/restart is managed by the OS. leave it running when app is closed
         if (startType() != START_STICKY) {

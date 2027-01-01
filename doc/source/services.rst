@@ -134,6 +134,29 @@ documented here but all accessible via calling other methods of the
     instead of ``import module``, if the service file is in the
     ``service/`` folder.
 
+Reacting to task removal
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+Android calls ``Service.onTaskRemoved()`` when the user removes the app's task
+from recents (swipes it away). To run Python code from your service at that
+moment, use the ``on_task_removed`` decorator::
+
+    from android.service import on_task_removed
+
+    @on_task_removed
+    def handle_swipe_away(root_intent):
+        print("App task was swiped away")
+
+``add_task_removed_listener(callback)`` is the equivalent non-decorator form;
+both accept a callable taking ``root_intent`` (the Android ``Intent`` passed to
+``onTaskRemoved``). Multiple listeners can be registered and removed with
+``remove_task_removed_listener`` / ``clear_task_removed_listeners``.
+
+The callback runs synchronously on Android's main thread, so keep it short.
+Whether the service survives the task removal depends on the ``:sticky`` and
+``:stopWithTask`` service options described above: without ``:sticky``, p4a
+calls ``stopSelf()`` immediately after the callback returns.
+
 Service auto-restart
 ~~~~~~~~~~~~~~~~~~~~
 
